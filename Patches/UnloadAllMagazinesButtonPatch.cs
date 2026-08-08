@@ -2,6 +2,7 @@ using EFT.Communications;
 using EFT.InventoryLogic;
 using EFT.UI;
 using EFT.UI.DragAndDrop;
+using EFT.Utilities;
 using HarmonyLib;
 using SPT.Reflection.Patching;
 using System.Collections.Generic;
@@ -18,12 +19,10 @@ namespace UnloadAllMagazines.Patches
     {
         private const string ButtonName = "UnloadAllMagazinesButton";
 
-        private static readonly FieldInfo _fieldButton =
-            AccessTools.Field(typeof(GridSortPanel), "_button");
         private static readonly FieldInfo _fieldController =
-            AccessTools.Field(typeof(GridSortPanel), "inventoryController_0");
+            AccessTools.Field(typeof(GridSortPanel), "_controller");
         private static readonly FieldInfo _fieldStash =
-            AccessTools.Field(typeof(GridSortPanel), "compoundItem_0");
+            AccessTools.Field(typeof(GridSortPanel), "_item");
 
         protected override MethodBase GetTargetMethod()
             => AccessTools.Method(typeof(GridSortPanel), "Show");
@@ -31,7 +30,7 @@ namespace UnloadAllMagazines.Patches
         [PatchPostfix]
         static void Postfix(GridSortPanel __instance)
         {
-            var sortButton = (Button)_fieldButton.GetValue(__instance);
+            var sortButton = __instance._button;
             var parent = sortButton.transform.parent;
 
             var existing = parent.Find(ButtonName);
@@ -43,7 +42,7 @@ namespace UnloadAllMagazines.Patches
                 go.name = ButtonName;
                 go.transform.SetSiblingIndex(sortButton.transform.GetSiblingIndex());
 
-                var sprite = CacheResourcesPopAbstractClass.Pop<Sprite>("Characteristics/Icons/UnloadAmmo");
+                var sprite = ResourcesCache.Pop<Sprite>("Characteristics/Icons/UnloadAmmo");
                 var label = go.GetComponentInChildren<TextMeshProUGUI>();
 
                 if (sprite != null)
@@ -103,7 +102,7 @@ namespace UnloadAllMagazines.Patches
 
         static async Task UnloadAllMagazinesAsync(InventoryController controller, CompoundItem stash)
         {
-            var magazines = new List<MagazineItemClass>();
+            var magazines = new List<Magazine>();
             CollectMagazines(stash, magazines);
 
             int count = 0;
@@ -114,20 +113,20 @@ namespace UnloadAllMagazines.Patches
                 if (!result.Failed)
                     count++;
                 else
-                    Plugin.Log.LogWarning($"[UnloadAllMagazines] {mag.Template._name}: {result.Error}");
+                    break;
             }
 
-            NotificationManagerClass.DisplayMessageNotification(
+            NotificationManager.DisplayMessageNotification(
                 $"{count} Magazine(s) unloaded.",
                 ENotificationDurationType.Default);
         }
 
-        static void CollectMagazines(CompoundItem item, List<MagazineItemClass> result)
+        static void CollectMagazines(CompoundItem item, List<Magazine> result)
         {
-            foreach (var grid in item.Grids ?? new StashGridClass[0])
+            foreach (var grid in item.Grids ?? new EFT.InventoryLogic.Grid[0])
                 foreach (var gridItem in grid.Items)
                 {
-                    if (gridItem is MagazineItemClass mag) result.Add(mag);
+                    if (gridItem is Magazine mag) result.Add(mag);
                     else if (gridItem is CompoundItem sub) CollectMagazines(sub, result);
                 }
 
@@ -135,7 +134,7 @@ namespace UnloadAllMagazines.Patches
             {
                 var slotItem = slot.ContainedItem;
                 if (slotItem == null) continue;
-                if (slotItem is MagazineItemClass mag) result.Add(mag);
+                if (slotItem is Magazine mag) result.Add(mag);
                 else if (slotItem is CompoundItem sub) CollectMagazines(sub, result);
             }
         }
