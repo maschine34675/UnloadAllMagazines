@@ -12,3 +12,6 @@ build_output.txt
 
 # Release-Archive
 *.zip
+
+# Release output of the SPT 5.0 build
+dist/

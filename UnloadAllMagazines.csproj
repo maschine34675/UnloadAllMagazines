@@ -2,12 +2,14 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
+    <!-- Spt50\ holds the SPT 5.0 project, which compiles these sources with its own references. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Spt50\**</DefaultItemExcludes>
     <RootNamespace>UnloadAllMagazines</RootNamespace>
     <AssemblyName>maschine-UnloadAllMagazines</AssemblyName>
     <Nullable>disable</Nullable>
     <Authors>maschine</Authors>
     <Company>https://github.com/maschine34675/UnloadAllMagazines</Company>
-    <AssemblyVersion>2.2.0</AssemblyVersion>
+    <AssemblyVersion>3.0.0</AssemblyVersion>
     <FileVersion>$(AssemblyVersion)</FileVersion>
     <Version>$(AssemblyVersion)</Version>
     <LangVersion>latest</LangVersion>
@@ -47,7 +49,8 @@
     </Reference>
   </ItemGroup>
 
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+  <!-- -p:DeployToSpt=false builds without copying into the game. -->
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(DeployToSpt)' != 'false'">
     <Exec Command="copy &quot;$(TargetPath)&quot; &quot;$(ProjectDir)\..\..\BepInEx\plugins\$(TargetFileName)&quot;" />
   </Target>
 

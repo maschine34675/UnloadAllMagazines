@@ -3,15 +3,28 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using UnloadAllMagazines.Codebase;
 using UnloadAllMagazines.Patches;
+#if SPT50
+using BepInEx.Unity.IL2CPP;
+using Il2CppInterop.Runtime.Injection;
+#endif
 
 namespace UnloadAllMagazines
 {
     [BepInPlugin("com.maschine.UnloadAllMagazines", "maschine-UnloadAllMagazines", PluginVersion)]
+#if SPT50
+    [BepInDependency("com.sptushonka.core", ">=5.0.0")]
+    public class Plugin : BasePlugin
+#else
     public class Plugin : BaseUnityPlugin
+#endif
     {
-        public const string PluginVersion = "2.2.0";
+        public const string PluginVersion = "3.0.0";
 
+#if SPT50
+        public static new ManualLogSource Log;
+#else
         public static ManualLogSource Log;
+#endif
 
         public static ConfigEntry<bool> UnloadMagazines;
         public static ConfigEntry<bool> UnloadChamberedRounds;
@@ -19,9 +32,15 @@ namespace UnloadAllMagazines
         public static bool AnythingEnabled
             => UnloadMagazines.Value || UnloadChamberedRounds.Value || UnpackAmmoPacks.Value;
 
+#if SPT50
+        public override void Load()
+        {
+            Log = base.Log;
+#else
         private void Awake()
         {
             Log = Logger;
+#endif
             UnloadMagazines = Config.Bind("General", "UnloadMagazines", true,
                 Tagged("Unload Magazines", 20,
                     "Empty every magazine in the container, including the ones loaded in weapons."));
@@ -40,6 +59,9 @@ namespace UnloadAllMagazines
                     + "Packs you locked with the padlock are skipped."));
             Config.SettingChanged += (_, __) => UnloadAllMagazinesButtonPatch.RefreshButtons();
 
+#if SPT50
+            ClassInjector.RegisterTypeInIl2Cpp<UnloadAllMagazinesButtonPatch.ButtonTooltip>();
+#endif
             new UnloadAllMagazinesButtonPatch().Enable();
 
             Log.LogInfo($"UnloadAllMagazines {PluginVersion} loaded.");

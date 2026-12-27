@@ -40,9 +40,20 @@ Notes
 
 Items you locked with the padlock are left alone, and so is anything a locked item counts as part of — a locked weapon protects its magazine, for instance. The mod mirrors the game's own rule here, so it skips exactly what the game would refuse, and reports how many in the notification.
 
-A single item the game refuses to unload (no room for that calibre, for instance) no longer stops the whole run; the rest still gets processed and the notification says how many were skipped.
+If the game refuses to unload a magazine — usually because there is no room left for that calibre — the mod leaves the remaining magazines alone and tells you. Chambered rounds and ammo packs, if enabled, are still attempted. It deliberately does not push on through the other magazines: running out of room mid-magazine is what leaves a magazine half empty, and a magazine left holding several separate ammo stacks can make the profile refuse to load on the next start. That is a server-side flaw the mod can trigger but not prevent, so it stops early and names such a magazine in the BepInEx log.
 
 Revolvers and the MSGL are left alone. Their rounds sit in the cylinder, which the game treats differently from a normal magazine and offers no unload action for — before 2.2.0 the mod tried anyway and reported a failure on every press.
+
+
+
+SPT version
+
+
+
+Version 3.0.0 is for SPT 5.0 and does not run on older versions. For SPT 4.1 use version 2.2.1.
+Settings and the config file are the same as in 2.2.1.
+
+The source still builds for SPT 4.1 too; only the SPT 5.0 build is released.
 
 
 
